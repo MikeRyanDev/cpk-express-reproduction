@@ -149,7 +149,10 @@ class LocalCopilotRuntime extends CopilotRuntime {
   }
 }
 
-export const copilotRuntime = new LocalCopilotRuntime();
+// Note: pass an explicit (empty) config object so CopilotRuntime sets internal
+// params; the runtime currently assumes `params` is defined when wiring the
+// service adapter, and instantiating with `undefined` crashes on startup.
+export const copilotRuntime = new LocalCopilotRuntime({});
 
 export const copilotServiceAdapter = serviceAdapter;
 
