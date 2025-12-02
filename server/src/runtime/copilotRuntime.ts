@@ -13,6 +13,89 @@ import { env } from "../env.js";
 const serviceAdapter = new LangChainAdapter({
   chainFn: async ({ messages, tools }) => {
     try {
+      const buildSchemaFromJsonSchema = (rawSchema: any) => {
+        if (!rawSchema) return null;
+        const schema =
+          typeof rawSchema === "string"
+            ? (() => {
+                try {
+                  return JSON.parse(rawSchema);
+                } catch {
+                  return null;
+                }
+              })()
+            : rawSchema;
+
+        if (!schema || typeof schema !== "object") return null;
+        if (schema.type !== "object" || !schema.properties) return null;
+
+        const required: string[] = Array.isArray(schema.required)
+          ? schema.required
+          : [];
+        const shape: Record<string, z.ZodTypeAny> = {};
+
+        for (const [name, prop] of Object.entries<any>(schema.properties)) {
+          const description = prop?.description ?? "";
+          let base: z.ZodTypeAny;
+          switch (prop?.type) {
+            case "number":
+            case "integer":
+              base = z.number().describe(description);
+              break;
+            case "boolean":
+              base = z.boolean().describe(description);
+              break;
+            default:
+              base = z.string().min(1).describe(description || "text");
+          }
+          shape[name] = required.includes(name) ? base : base.optional();
+        }
+
+        return z.object(shape).passthrough();
+      };
+
+      const buildToolSchema = (action: any) => {
+        const jsonSchema = buildSchemaFromJsonSchema(action?.jsonSchema);
+        if (jsonSchema) return jsonSchema;
+
+        const params = action?.parameters ?? [];
+        if (!Array.isArray(params) || params.length === 0) {
+          switch (action?.name) {
+            case "addTodo":
+              return z
+                .object({
+                  text: z.string().min(1).describe("The todo text to add"),
+                })
+                .passthrough();
+            case "toggleTodo":
+              return z
+                .object({
+                  id: z.string().min(1).describe("The todo id to toggle"),
+                })
+                .passthrough();
+            case "clearCompletedTodos":
+              return z.object({}).passthrough();
+            default:
+              // Fallback empty schema if we can't infer anything.
+              return z.object({});
+          }
+        }
+
+        const shape: Record<string, z.ZodTypeAny> = {};
+        for (const param of params) {
+          const description = param.description ?? "";
+          const base =
+            param.type === "number"
+              ? z.number().describe(description)
+              : param.type === "boolean"
+              ? z.boolean().describe(description)
+              : z.string().min(1).describe(description || "text");
+          shape[param.name] = param.required ? base : base.optional();
+        }
+
+        return z.object(shape).passthrough();
+      };
+
       const frontendTools =
         tools?.map((action) =>
           tool(
@@ -23,7 +106,7 @@ const serviceAdapter = new LangChainAdapter({
             {
               name: action.name,
               description: action.description ?? "Frontend action",
-              schema: z.object({}).passthrough(),
+              schema: buildToolSchema(action),
             }
           )
         ) ?? [];
