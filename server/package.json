@@ -8,7 +8,8 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@copilotkit/runtime": "^1.10.6",
+    "@ag-ui/langgraph": "0.0.19-alpha.2",
+    "@copilotkit/runtime": "1.50.0-beta.2",
     "@langchain/core": "0.3.79",
     "@langchain/langgraph": "0.4.9",
     "@langchain/openai": "0.4.9",
@@ -18,14 +19,15 @@
     "zod": "^3.25.76"
   },
   "overrides": {
-    "@ag-ui/client": "0.0.40-alpha.7",
-    "@ag-ui/core": "0.0.40-alpha.7",
-    "@ag-ui/encoder": "0.0.40-alpha.7",
-    "@ag-ui/langgraph": "0.0.19",
-    "@ag-ui/proto": "0.0.40-alpha.7",
+    "@ag-ui/client": "0.0.42-alpha.1",
+    "@ag-ui/core": "0.0.42-alpha.1",
+    "@ag-ui/encoder": "0.0.42-alpha.1",
+    "@ag-ui/langgraph": "0.0.19-alpha.2",
+    "@ag-ui/proto": "0.0.42-alpha.1",
     "@copilotkit/runtime": {
       "@langchain/core": "0.3.79",
       "@langchain/openai": "0.4.9",
+      "openai": "^5.9.0",
       "express": "4.22.1",
       "zod": "3.25.76"
     },

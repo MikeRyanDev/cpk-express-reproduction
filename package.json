@@ -6,5 +6,20 @@
     "dev": "pnpm -r dev --parallel",
     "build": "pnpm -r build",
     "start": "pnpm --filter cpk-express-reproduction-server start"
+  },
+  "pnpm": {
+    "overrides": {
+      "@ag-ui/client": "0.0.42-alpha.1",
+      "@ag-ui/core": "0.0.42-alpha.1",
+      "@ag-ui/encoder": "0.0.42-alpha.1",
+      "@ag-ui/langgraph": "0.0.19-alpha.2",
+      "@ag-ui/proto": "0.0.42-alpha.1",
+      "@browserbasehq/stagehand>openai": "^4.62.1",
+      "@copilotkit/runtime>openai": "^5.9.0",
+      "@copilotkitnext/runtime>openai": "^5.9.0"
+    },
+    "patchedDependencies": {
+      "@browserbasehq/stagehand@1.14.0": "patches/@browserbasehq__stagehand@1.14.0.patch"
+    }
   }
 }
